@@ -90,7 +90,8 @@ const firebaseConfig = {
   projectId: "ganaikostor",
   appId: "1:839276420642:web:f3d7dc3ab6ef4caf21f47b"
 };
-const OWNER_EMAIL = "arman.shaveshyan23@gmail.com"; // та же, что в firestore.rules
+const OWNER_EMAIL = "arman.shaveshyan23@gmail.com";
+const NOTIFY_URL = "https://script.google.com/macros/s/AKfycbzNaf903vZb8nSm7a7B53xN9z8qw_SjwsVa8ehh1_Qizb7y3JrjUh-12ryb28MQHDAz/exec"; // та же, что в firestore.rules
 // =================================
 
 const app=initializeApp(firebaseConfig), auth=getAuth(app), db=getFirestore(app);
@@ -185,6 +186,7 @@ async function send(){
   try{
     const t=Date.now();
     await addDoc(collection(db,'chats',cur.uid,'msgs'),{from:owner?'owner':'buyer',text,t});
+    if(!owner){fetch(NOTIFY_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({unit:cur.unit||'',text})}).catch(()=>{})}
     const meta={last:text,t};if(cur.unit)meta.unit=cur.unit;
     await setDoc(doc(db,'chats',cur.uid),meta);
   }catch(e){$('cin').value=text;say('Не удалось отправить сообщение')}
