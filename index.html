@@ -45,6 +45,7 @@ button:active{transform:scale(.97)}
 .ot{align-self:flex-start;background:var(--in);border:1px solid var(--line)}
 .ib{text-align:left;background:var(--in);border:1px solid var(--line);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cf{display:flex;gap:8px;margin-top:10px}.cf input{flex:1}
+@media(max-width:600px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}.c{padding:10px}.ph{margin-bottom:8px;border-radius:10px}.nm{font-size:15px}.pr{font-size:14px;padding:4px 10px}.w{padding:20px 12px 50px}}
 </style>
 </head>
 <body>
@@ -145,6 +146,7 @@ onAuthStateChanged(auth,u=>{
 });
 
 // добавление юнита (только владелец, ещё и правилами базы)
+async function loadImg(f){try{return await createImageBitmap(f)}catch(e){return await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>no(new Error('Не удалось открыть фото. Выбери другое или сделай его скриншот'));im.src=URL.createObjectURL(f)})}}
 $('e').onchange=()=>{const f=$('e').files[0];$('fl').firstChild.textContent=f?'✓ '+f.name:'📷 Выбрать фото'};
 $('add').onclick=async()=>{
   const name=$('n').value.trim(),price=parseFloat($('p').value);
@@ -153,7 +155,7 @@ $('add').onclick=async()=>{
   try{
     let img=null;const file=$('e').files[0];
     if(file){
-      const bm=await createImageBitmap(file),k=Math.min(1,500/Math.max(bm.width,bm.height));
+      const bm=await loadImg(file),k=Math.min(1,500/Math.max(bm.width,bm.height));
       const cv=document.createElement('canvas');cv.width=Math.round(bm.width*k);cv.height=Math.round(bm.height*k);
       cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);
       img=cv.toDataURL('image/jpeg',.75);
