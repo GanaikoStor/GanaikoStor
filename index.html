@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GanaikoStor</title>
+<style>
+:root{--bg:#0d0b1a;--card:#17142b;--line:#2a2650;--tx:#f1eeff;--mut:#9a95c4;--a:#8b5cf6;--b:#ec4899;--in:#100e22}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;
+background-image:radial-gradient(600px 300px at 15% -5%,rgba(139,92,246,.28),transparent),radial-gradient(500px 300px at 90% 0,rgba(236,72,153,.2),transparent)}
+.w{max-width:960px;margin:0 auto;padding:28px 18px 60px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+h1{font-size:clamp(34px,8vw,56px);margin:0;letter-spacing:-1px;background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);margin:6px 0 24px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:22px}
+.panel h2{margin:0 0 12px;font-size:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+input,select{background:var(--in);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:16px;min-width:0}
+input:focus,select:focus{outline:2px solid var(--a);border-color:transparent}
+#n{flex:2 1 180px}#p{flex:1 1 110px}
+.fl{flex:1 1 160px;display:flex;align-items:center;justify-content:center;padding:12px 14px;border:1px dashed var(--a);border-radius:12px;cursor:pointer;color:var(--mut);font-size:15px;overflow:hidden;white-space:nowrap}
+button{border:0;border-radius:12px;padding:12px 20px;font-size:16px;font-weight:600;color:#fff;cursor:pointer;background:linear-gradient(90deg,var(--a),var(--b))}
+button:active{transform:scale(.97)}
+.ghost{background:var(--card);border:1px solid var(--line);padding:9px 14px;font-size:14px}
+#q{width:100%;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.c{cursor:pointer;position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;transition:transform .15s,border-color .15s}
+.c:hover{transform:translateY(-3px);border-color:var(--a)}
+.ic{font-size:42px;line-height:1;margin-bottom:10px}
+.ph{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px;margin-bottom:12px;background:var(--in)}
+.nm{font-weight:700;font-size:18px;word-break:break-word}
+.pr{margin-top:8px;display:inline-block;padding:5px 12px;border-radius:99px;font-weight:700;background:rgba(139,92,246,.18);color:var(--a)}
+.x{position:absolute;top:10px;right:10px;padding:4px 9px;font-size:14px;background:rgba(236,72,153,.85)}
+.msg{color:var(--mut);text-align:center;padding:40px 10px}
+.hide{display:none!important}
+.st{display:none;margin:0 0 14px;padding:10px 14px;border-radius:12px;background:rgba(236,72,153,.15)}
+.cm{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.cb{background:var(--card);border:1px solid var(--line);border-radius:20px 20px 0 0;width:100%;max-width:520px;height:min(80vh,600px);display:flex;flex-direction:column;padding:14px}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;font-weight:700}
+.ch button{padding:4px 10px}
+.cl{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px 0}
+.mg{max-width:80%;padding:9px 13px;border-radius:14px;word-break:break-word}
+.me{align-self:flex-end;background:linear-gradient(90deg,var(--a),var(--b))}
+.ot{align-self:flex-start;background:var(--in);border:1px solid var(--line)}
+.ib{text-align:left;background:var(--in);border:1px solid var(--line);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cf{display:flex;gap:8px;margin-top:10px}.cf input{flex:1}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="top">
+    <div><h1>GanaikoStor</h1><p class="sub">Юниты и актуальные цены · нажми на юнита, чтобы написать продавцу</p></div>
+    <button class="ghost" id="auth">Войти</button>
+  </div>
+
+  <div class="panel hide" id="adm">
+    <h2>Панель владельца: добавить юнита</h2>
+    <div class="row">
+      <label class="fl" id="fl">📷 Выбрать фото<input id="e" type="file" accept="image/*" hidden></label>
+      <input id="n" placeholder="Название юнита" maxlength="60">
+      <input id="p" type="number" min="0" step="any" placeholder="Цена">
+      <select id="cur"><option>₽</option><option>R$</option><option>$</option></select>
+      <button id="add">Добавить</button>
+      <button id="inb" type="button">💬 Сообщения</button>
+    </div>
+  </div>
+
+  <div class="st" id="st"></div>
+  <input id="q" placeholder="Поиск по названию…">
+  <div class="grid" id="g"></div>
+  <div class="msg" id="m">Загрузка…</div>
+</div>
+
+<div class="cm hide" id="cm"><div class="cb">
+  <div class="ch"><span id="ct"></span><button id="cx" type="button">✕</button></div>
+  <div class="cl" id="cl"></div>
+  <div class="cf" id="cf"><input id="cin" placeholder="Сообщение…" maxlength="500"><button id="cs" type="button">➤</button></div>
+</div></div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,signInWithPopup,GoogleAuthProvider,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,doc,addDoc,setDoc,deleteDoc,onSnapshot,query,orderBy} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// ====== ВСТАВЬ СВОИ ДАННЫЕ ======
+const firebaseConfig = {
+  apiKey: "AIzaSyDcpASB5vlki7zD4CJFAZK8yuUtVUL2tEo",
+  authDomain: "ganaikostor.firebaseapp.com",
+  projectId: "ganaikostor",
+  appId: "1:839276420642:web:f3d7dc3ab6ef4caf21f47b"
+};
+const OWNER_EMAIL = "arman.shaveshyan23@gmail.com"; // та же, что в firestore.rules
+// =================================
+
+const app=initializeApp(firebaseConfig), auth=getAuth(app), db=getFirestore(app);
+const $=id=>document.getElementById(id);
+let items=[],user=null,owner=false,unsub=null,cur=null;
+
+function say(t){const s=$('st');s.textContent=t;s.style.display='block';clearTimeout(say.t);say.t=setTimeout(()=>{s.style.display='none'},6000)}
+
+function render(){
+  const f=$('q').value.trim().toLowerCase(),g=$('g');g.textContent='';
+  const list=items.filter(i=>String(i.name||'').toLowerCase().includes(f));
+  list.forEach(i=>{
+    const c=document.createElement('div');c.className='c';
+    c.onclick=()=>{if(!owner)openChat(i)};
+    let ic;
+    if(i.img){ic=document.createElement('img');ic.className='ph';ic.alt='';ic.src=i.img}
+    else{ic=document.createElement('div');ic.className='ic';ic.textContent='🎮'}
+    const nm=document.createElement('div');nm.className='nm';nm.textContent=i.name;
+    const pr=document.createElement('span');pr.className='pr';pr.textContent=i.price+' '+i.cur;
+    c.append(ic,nm,pr);
+    if(owner){
+      const x=document.createElement('button');x.className='x';x.textContent='✕';
+      x.onclick=async e=>{
+        e.stopPropagation();
+        if(x.dataset.s!=='1'){x.dataset.s='1';x.textContent='Удалить?';setTimeout(()=>{x.dataset.s='';x.textContent='✕'},3000);return}
+        try{await deleteDoc(doc(db,'units',i.id))}catch(err){say('Не удалось удалить')}
+      };
+      c.append(x);
+    }
+    g.append(c);
+  });
+  $('m').textContent=list.length?'':(items.length?'Ничего не найдено':'Пока нет юнитов');
+}
+$('q').oninput=render;
+
+// каталог (виден всем)
+onSnapshot(collection(db,'units'),s=>{
+  items=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.t||0)-(a.t||0));render();
+},()=>{$('m').textContent='Не удалось загрузить каталог'});
+
+// вход
+$('auth').onclick=()=>user?signOut(auth):signInWithPopup(auth,new GoogleAuthProvider()).catch(()=>say('Не удалось войти'));
+onAuthStateChanged(auth,u=>{
+  user=u;owner=!!u&&u.email===OWNER_EMAIL;
+  $('auth').textContent=u?'Выйти':'Войти';
+  $('adm').classList.toggle('hide',!owner);
+  render();
+});
+
+// добавление юнита (только владелец, ещё и правилами базы)
+$('e').onchange=()=>{const f=$('e').files[0];$('fl').firstChild.textContent=f?'✓ '+f.name:'📷 Выбрать фото'};
+$('add').onclick=async()=>{
+  const name=$('n').value.trim(),price=parseFloat($('p').value);
+  if(!name||isNaN(price)||price<0){say('Введи название и цену');return}
+  const btn=$('add');btn.disabled=true;
+  try{
+    let img=null;const file=$('e').files[0];
+    if(file){
+      const bm=await createImageBitmap(file),k=Math.min(1,500/Math.max(bm.width,bm.height));
+      const cv=document.createElement('canvas');cv.width=Math.round(bm.width*k);cv.height=Math.round(bm.height*k);
+      cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);
+      img=cv.toDataURL('image/jpeg',.75);
+    }
+    await addDoc(collection(db,'units'),{name,price,cur:$('cur').value,img,t:Date.now()});
+    $('n').value='';$('p').value='';$('e').value='';$('fl').firstChild.textContent='📷 Выбрать фото';say('Добавлено ✓');
+  }catch(e){say('Не удалось добавить: '+(e.message||e))}
+  btn.disabled=false;
+};
+
+// чат
+function closeChat(){$('cm').classList.add('hide');if(unsub){unsub();unsub=null}}
+function openThread(uid,title,unit){
+  if(unsub)unsub();
+  cur={uid,unit};$('ct').textContent=title;$('cl').textContent='';$('cin').value='';
+  $('cf').classList.remove('hide');$('cm').classList.remove('hide');
+  unsub=onSnapshot(query(collection(db,'chats',uid,'msgs'),orderBy('t')),s=>{
+    const l=$('cl');l.textContent='';
+    s.docs.forEach(d=>{const m=d.data(),b=document.createElement('div');
+      b.className='mg '+((m.from==='owner')===owner?'me':'ot');b.textContent=m.text;l.append(b)});
+    l.scrollTop=l.scrollHeight;
+  },()=>say('Не удалось загрузить чат'));
+}
+async function openChat(i){
+  if(!user){
+    try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){say('Чтобы написать продавцу, войди через Google');return}
+  }
+  openThread(auth.currentUser.uid,'Чат с продавцом · '+i.name,i.name);
+}
+async function send(){
+  const text=$('cin').value.trim();if(!text||!cur)return;
+  $('cin').value='';
+  try{
+    const t=Date.now();
+    await addDoc(collection(db,'chats',cur.uid,'msgs'),{from:owner?'owner':'buyer',text,t});
+    const meta={last:text,t};if(cur.unit)meta.unit=cur.unit;
+    await setDoc(doc(db,'chats',cur.uid),meta);
+  }catch(e){$('cin').value=text;say('Не удалось отправить сообщение')}
+}
+$('inb').onclick=()=>{
+  if(unsub)unsub();
+  cur=null;$('ct').textContent='Сообщения покупателей';$('cf').classList.add('hide');$('cm').classList.remove('hide');
+  unsub=onSnapshot(collection(db,'chats'),s=>{
+    const l=$('cl');l.textContent='';
+    const a=s.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>(y.t||0)-(x.t||0));
+    if(!a.length)l.textContent='Пока нет сообщений';
+    a.forEach(c=>{const b=document.createElement('button');b.className='ib';
+      b.textContent=(c.unit||'Покупатель')+': '+c.last;
+      b.onclick=()=>openThread(c.id,'Чат · '+(c.unit||'покупатель'),c.unit);l.append(b)});
+  },()=>say('Не удалось загрузить сообщения'));
+};
+$('cx').onclick=closeChat;$('cs').onclick=send;$('cin').onkeydown=e=>{if(e.key==='Enter')send()};
+</script>
+</body>
+</html>
