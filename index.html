@@ -80,7 +80,7 @@ button:active{transform:scale(.97)}
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,onAuthStateChanged,signInWithPopup,GoogleAuthProvider,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getAuth,onAuthStateChanged,signInWithPopup,signInWithRedirect,getRedirectResult,GoogleAuthProvider,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,collection,doc,addDoc,setDoc,deleteDoc,onSnapshot,query,orderBy} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // ====== ВСТАВЬ СВОИ ДАННЫЕ ======
@@ -132,8 +132,11 @@ onSnapshot(collection(db,'units'),s=>{
   items=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.t||0)-(a.t||0));render();
 },()=>{$('m').textContent='Не удалось загрузить каталог'});
 
-// вход
-$('auth').onclick=()=>user?signOut(auth):signInWithPopup(auth,new GoogleAuthProvider()).catch(()=>say('Не удалось войти'));
+// вход (на телефонах через переадресацию, на компьютере через окно)
+const isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+async function login(){const p=new GoogleAuthProvider();if(isMobile)await signInWithRedirect(auth,p);else await signInWithPopup(auth,p)}
+getRedirectResult(auth).catch(e=>say('Не удалось войти: '+(e.code||e.message)));
+$('auth').onclick=()=>user?signOut(auth):login().catch(e=>say('Не удалось войти: '+(e.code||e.message)));
 onAuthStateChanged(auth,u=>{
   user=u;owner=!!u&&u.email===OWNER_EMAIL;
   $('auth').textContent=u?'Выйти':'Войти';
@@ -176,7 +179,7 @@ function openThread(uid,title,unit){
 }
 async function openChat(i){
   if(!user){
-    try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){say('Чтобы написать продавцу, войди через Google');return}
+    try{await login();if(isMobile)return}catch(e){say('Чтобы написать продавцу, войди через Google');return}
   }
   openThread(auth.currentUser.uid,'Чат с продавцом · '+i.name,i.name);
 }
